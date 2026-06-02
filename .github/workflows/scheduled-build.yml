@@ -63,6 +63,7 @@ jobs:
             run: |
               DOCKER_IMAGE=phusion/baseimage
               NEXT_TAG=${{ steps.release.outputs.next_tag }}
+              TARGET_SHA=$(git rev-parse HEAD)
               PLATFORMS=amd64,arm,arm64
               TAGS="${DOCKER_IMAGE}:${NEXT_TAG}"
               TAGS="${TAGS}, ${DOCKER_IMAGE}:${{ matrix.ubuntu_codename }}"
@@ -70,6 +71,7 @@ jobs:
               TAGS="${TAGS}, ghcr.io/${{ github.repository_owner }}/baseimage:${{ matrix.ubuntu_codename }}"
               echo "tags=${TAGS}" >> $GITHUB_OUTPUT
               echo "platforms=${PLATFORMS}" >> $GITHUB_OUTPUT
+              echo "target_sha=${TARGET_SHA}" >> $GITHUB_OUTPUT
 
           - name: Set up QEMU
             uses: docker/setup-qemu-action@v3
@@ -115,7 +117,7 @@ jobs:
             run: |
               gh release create "${{ steps.release.outputs.next_tag }}" \
                 --repo "${{ github.repository }}" \
-                --target "${{ steps.release.outputs.current_tag }}" \
+                --target "${{ steps.prep.outputs.target_sha }}" \
                 --title "${{ steps.release.outputs.next_tag }}" \
                 --notes "Automated weekly security rebuild of \`${{ steps.release.outputs.current_tag }}\` with latest \`${{ matrix.base_image }}\` packages.
 
